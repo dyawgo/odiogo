@@ -133,6 +133,9 @@
   };
   $('projlink').addEventListener('click', function (e) { e.stopPropagation(); S.filter = 'all'; store.sset('odiogo-filter', 'all'); renderProjects(); setView('projects'); });
   $('backfix').addEventListener('click', function () { setView('card'); });
+  var topBtn = function () { $('totop').classList.toggle('on', S.view === 'projects' && !S.detail && window.scrollY > 500); };
+  window.addEventListener('scroll', topBtn, { passive: true });
+  $('totop').addEventListener('click', function (e) { e.stopPropagation(); var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' }); });
 
   /* ---------- menu e contactos ---------- */
   var openMenu = function (o) { $('menu').hidden = !o; $('burger').hidden = o; };
