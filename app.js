@@ -131,7 +131,7 @@
     if (v === 'card') setTimeout(fit, 30); else renderProjects();
     growCanvas();
   };
-  $('projlink').addEventListener('click', function (e) { e.stopPropagation(); setView('projects'); });
+  $('projlink').addEventListener('click', function (e) { e.stopPropagation(); S.filter = 'all'; store.sset('odiogo-filter', 'all'); renderProjects(); setView('projects'); });
   $('backfix').addEventListener('click', function () { setView('card'); });
 
   /* ---------- menu e contactos ---------- */
@@ -139,7 +139,7 @@
   $('burger').addEventListener('click', function () { openMenu(true); });
   $('menuclose').addEventListener('click', function () { openMenu(false); });
   $('m-info').addEventListener('click', function () { openMenu(false); closeDetail(); setView('card'); if (S.turns % 2 === 0) setTimeout(flip, 120); });
-  $('m-proj').addEventListener('click', function () { openMenu(false); setView('projects'); });
+  $('m-proj').addEventListener('click', function () { openMenu(false); S.filter = 'all'; store.sset('odiogo-filter', 'all'); renderProjects(); setView('projects'); });
   $('m-contact').addEventListener('click', function () { openMenu(false); $('contact').hidden = false; });
   $('contact').addEventListener('click', function () { $('contact').hidden = true; });
   $('cnote').addEventListener('click', function (e) { e.stopPropagation(); });
