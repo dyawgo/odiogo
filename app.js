@@ -119,7 +119,7 @@
   /* ---------- vistas ---------- */
   var remember = function (v) {
     store.sset('odiogo-view', v);
-    try { history.replaceState(null, '', v === 'projects' ? '#projetos' : location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, '', '/'); } catch (e) {}
   };
   var setView = function (v) {
     S.view = v;
