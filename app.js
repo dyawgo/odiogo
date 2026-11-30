@@ -166,6 +166,7 @@
   var clientOf = function (p) { return CLIENT[p.client] ? CLIENT[p.client][L] : p.client; };
   var noteOf = function (p) {
     if (p.note) return p.note[L];
+    if (p.client === 'CML' && /MUPI/.test(p.type[0])) return PT ? 'Motion graphics para os MUPIs digitais da Câmara Municipal de Lisboa.' : 'Motion graphics for Lisbon City Council digital street screens.';
     if (p.client === 'CML') return PT ? 'Edição para a Câmara Municipal de Lisboa.' : 'Editing for Lisbon City Council.';
     if (p.client === 'Pessoal') return PT ? 'Projeto pessoal.' : 'Personal project.';
     return '';
@@ -175,6 +176,7 @@
     var m = p.media[0];
     if (m.yt) return 'https://i.ytimg.com/vi/' + m.yt + '/hqdefault.jpg';
     if (m.vimeo) return 'https://vumbnail.com/' + m.vimeo + '.jpg';
+    if (m.poster) return m.poster;
     if (m.img) return m.img;
     return '';
   };
@@ -239,10 +241,11 @@
   var renderSlide = function () {
     var p = S.detail, n = p.media.length, i = ((S.slide % n) + n) % n, m = p.media[i], f;
     if (m.yt) f = '<iframe src="https://www.youtube-nocookie.com/embed/' + m.yt + '?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1" title="' + esc(m.t) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
-    else if (m.vimeo) f = '<iframe src="https://player.vimeo.com/video/' + m.vimeo + '?autoplay=1&muted=1&title=0&byline=0&portrait=0" title="' + esc(m.t) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    else if (m.vimeo) f = '<iframe src="https://player.vimeo.com/video/' + m.vimeo + '?' + (m.h ? 'h=' + m.h + '&' : '') + 'autoplay=1&muted=1&title=0&byline=0&portrait=0" title="' + esc(m.t) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
     else if (m.file) f = '<video src="' + m.file + '"' + (m.poster ? ' poster="' + m.poster + '"' : '') + ' controls playsinline autoplay muted loop preload="auto"></video>';
     else if (m.img) f = '<img src="' + m.img + '" alt="' + esc(m.t || titleOf(p)) + '">';
-    $('dframe').innerHTML = f || '';
+    var fr = $('dframe'); fr.style.aspectRatio = m.ar || ''; fr.style.maxWidth = m.ar ? 'calc(76vh * (' + m.ar + '))' : ''; fr.style.margin = m.ar ? '0 auto' : '';
+    fr.innerHTML = f || '';
     $('dcap').textContent = m.t || '';
     $('dnav').hidden = n < 2;
     $('dcount').textContent = (i + 1) + ' / ' + n;
