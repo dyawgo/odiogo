@@ -22,7 +22,7 @@
     cml: ['Câmara Municipal de Lisboa', 'Lisbon City Council'], job2: ['Edição vídeo e motion graphics', 'Video editing and motion graphics'],
     gov: ['Governo de Portugal', 'Portuguese Government'], job3: ['Videógrafo oficial do XIX, XX e XXI Governos', 'Official videographer for the 19th, 20th and 21st Governments'],
     job5: ['Edição vídeo', 'Video editing'], job6: ['Imagem, edição vídeo e régie', 'Camera, video editing and studio control'],
-    all: ['Todos', 'All'], still: ['Still', 'Still'], edicao: ['Edição', 'Editing'], motion: ['Motion', 'Motion'], foto: ['Fotografia', 'Photography'], design: ['Design', 'Design'], index: ['Index', 'Index'],
+    sel: ['Seleção', 'Selected'], all: ['Todos', 'All'], still: ['Still', 'Still'], edicao: ['Edição', 'Editing'], motion: ['Motion', 'Motion'], foto: ['Fotografia', 'Photography'], design: ['Design', 'Design'], index: ['Index', 'Index'],
     year: ['Ano', 'Year'], project: ['Projeto', 'Project'], type: ['Tipo', 'Type'], client: ['Cliente', 'Client'],
     video: ['Vídeo', 'Video'], close: ['Fechar', 'Close'], back: ['Voltar ao cartão', 'Back to card']
   };
@@ -58,7 +58,7 @@
   $('pvtitle').setAttribute('aria-label', tr('projects'));
 
   /* ---------- estado ---------- */
-  var S = { view: 'card', turns: 0, x: 0, y: 0, s: 1, filter: 'all', detail: null, slide: 0, mobile: false };
+  var S = { view: 'card', turns: 0, x: 0, y: 0, s: 1, filter: 'sel', detail: null, slide: 0, mobile: false };
   var isMobile = function () { try { return window.matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)').matches; } catch (e) { return false; } };
 
   /* ---------- cartão: posição, virar, arrastar ---------- */
@@ -131,7 +131,7 @@
     if (v === 'card') setTimeout(fit, 30); else renderProjects();
     growCanvas();
   };
-  $('projlink').addEventListener('click', function (e) { e.stopPropagation(); S.filter = 'all'; store.sset('odiogo-filter', 'all'); renderProjects(); setView('projects'); });
+  $('projlink').addEventListener('click', function (e) { e.stopPropagation(); S.filter = 'sel'; store.sset('odiogo-filter', 'sel'); renderProjects(); setView('projects'); });
   $('backfix').addEventListener('click', function () { setView('card'); });
   var topBtn = function () { $('totop').classList.toggle('on', S.view === 'projects' && !S.detail && window.scrollY > 500); };
   window.addEventListener('scroll', topBtn, { passive: true });
@@ -142,7 +142,7 @@
   $('burger').addEventListener('click', function () { openMenu(true); });
   $('menuclose').addEventListener('click', function () { openMenu(false); });
   $('m-info').addEventListener('click', function () { openMenu(false); closeDetail(); setView('card'); if (S.turns % 2 === 0) setTimeout(flip, 120); });
-  $('m-proj').addEventListener('click', function () { openMenu(false); S.filter = 'all'; store.sset('odiogo-filter', 'all'); renderProjects(); setView('projects'); });
+  $('m-proj').addEventListener('click', function () { openMenu(false); S.filter = 'sel'; store.sset('odiogo-filter', 'sel'); renderProjects(); setView('projects'); });
   $('m-contact').addEventListener('click', function () { openMenu(false); $('contact').hidden = false; });
   $('contact').addEventListener('click', function () { $('contact').hidden = true; });
   $('cnote').addEventListener('click', function (e) { e.stopPropagation(); });
@@ -150,7 +150,7 @@
 
   /* ---------- projetos ---------- */
   var P = (window.PROJECTS || []).filter(function (p) { return p.media && p.media.length; });
-  var COL = { all: [243, 238, 230], still: [232, 195, 90], edicao: [229, 138, 110], motion: [127, 166, 211], foto: [232, 195, 90], design: [147, 179, 126], index: [201, 191, 176] };
+  var COL = { sel: [214, 170, 140], all: [243, 238, 230], still: [232, 195, 90], edicao: [229, 138, 110], motion: [127, 166, 211], foto: [232, 195, 90], design: [147, 179, 126], index: [201, 191, 176] };
   var rgba = function (c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; };
   var tagsOf = function (p) {
     var t = p.type[0].toLowerCase(), tags = [];
@@ -189,7 +189,7 @@
     var word = imgs === n ? (kindOld(p) === 'foto' ? (PT ? 'fotos' : 'photos') : (PT ? 'imagens' : 'images')) : (imgs ? (PT ? 'peças' : 'pieces') : (PT ? 'vídeos' : 'videos'));
     return n + ' ' + word;
   };
-  var FL = ['all', 'motion', 'still', 'index'];
+  var FL = ['sel', 'all', 'motion', 'still', 'index'];
   var renderTabs = function () {
     $('tabs').setAttribute('aria-label', PT ? 'Filtrar projetos' : 'Filter projects');
     $('tabs').innerHTML = FL.map(function (f) {
@@ -203,7 +203,7 @@
   });
   var renderProjects = function () {
     renderTabs();
-    var list = P.filter(function (p) { return S.filter === 'all' || S.filter === 'index' || kindOf(p) === S.filter; });
+    var list = S.filter === 'sel' ? P.filter(function (p) { return p.sel; }).sort(function (a, b) { return a.sel - b.sel; }) : P.filter(function (p) { return S.filter === 'all' || S.filter === 'index' || kindOf(p) === S.filter; });
     var html;
     if (!list.length) {
       html = '<p class="stamp" style="padding:40px 4px;font-size:16px;opacity:.6">' + (PT ? 'Em breve.' : 'Coming soon.') + '</p>';
