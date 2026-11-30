@@ -240,6 +240,16 @@
   var closeDetail = function () { if (!S.detail) return; S.detail = null; $('dframe').innerHTML = ''; $('detail').hidden = true; document.body.style.overflow = ''; };
   var groupsOf = function (p) { var g = []; p.media.forEach(function (m) { var k = m.g ? m.g[L] : ''; if (g.indexOf(k) < 0) g.push(k); }); return g; };
   var slidesOf = function (p) { var g = groupsOf(p)[S.group || 0]; return p.media.filter(function (m) { return (m.g ? m.g[L] : '') === g; }); };
+  var renderRolo = function (p) {
+    var fr = $('dframe'); fr.className = 'pframe rolo'; fr.style.aspectRatio = ''; fr.style.maxWidth = ''; fr.style.margin = '';
+    fr.innerHTML = p.media.map(function (m) { return '<img src="' + m.img + '"' + (m.w ? ' width="' + m.w + '" height="' + m.h + '"' : '') + ' loading="lazy" draggable="false" alt="">'; }).join('');
+    $('dgroups').hidden = true; $('dcap').textContent = ''; $('dnav').hidden = false; $('dcount').textContent = '';
+    var dn = null;
+    fr.onpointerdown = function (e) { if (e.pointerType !== 'mouse') return; dn = { x: e.clientX, l: fr.scrollLeft, t: performance.now(), v: 0 }; fr.classList.add('drag'); fr.setPointerCapture(e.pointerId); };
+    fr.onpointermove = function (e) { if (!dn) return; var now = performance.now(), nl = dn.l - (e.clientX - dn.x); dn.v = (nl - fr.scrollLeft) / Math.max(1, now - dn.t); dn.t = now; fr.scrollLeft = nl; };
+    fr.onpointerup = fr.onpointercancel = function () { if (!dn) return; var v = dn.v * 16; dn = null; fr.classList.remove('drag'); (function glide() { if (Math.abs(v) < 0.5) return; fr.scrollLeft += v; v *= 0.93; requestAnimationFrame(glide); })(); };
+    fr.onwheel = function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { fr.scrollLeft += e.deltaY; e.preventDefault(); } };
+  };
   var renderSlide = function () {
     var p = S.detail, G = groupsOf(p), sl = slidesOf(p), n = sl.length, i = ((S.slide % n) + n) % n, m = sl[i], f;
     var gb = $('dgroups'); gb.hidden = G.length < 2;
@@ -248,6 +258,7 @@
     else if (m.vimeo) f = '<iframe src="https://player.vimeo.com/video/' + m.vimeo + '?' + (m.h ? 'h=' + m.h + '&' : '') + 'autoplay=1&muted=1&title=0&byline=0&portrait=0" title="' + esc(m.t) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
     else if (m.file) f = '<video src="' + m.file + '"' + (m.poster ? ' poster="' + m.poster + '"' : '') + ' controls playsinline autoplay muted loop preload="auto"></video>';
     else if (m.img) f = '<img src="' + m.img + '" alt="' + esc(m.t || titleOf(p)) + '" onload="var r=this.naturalWidth/this.naturalHeight,fr=this.parentNode;fr.style.aspectRatio=r;fr.style.maxWidth=\'calc(68vh * \'+r+\')\';fr.style.margin=\'0 auto\'">';
+    if (p.rolo) { renderRolo(p); return; }
     var fr = $('dframe'); fr.className = 'pframe' + (m.img ? ' isimg' : ''); fr.style.aspectRatio = m.ar || ''; fr.style.maxWidth = m.ar ? 'calc(68vh * (' + m.ar + '))' : ''; fr.style.margin = m.ar ? '0 auto' : '';
     fr.innerHTML = f || '';
     $('dcap').textContent = m.t || '';
@@ -255,14 +266,14 @@
     $('dcount').textContent = (i + 1) + ' / ' + n;
   };
   $('dgroups').addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('.dgrp'); if (!b) return; S.group = +b.getAttribute('data-g'); S.slide = 0; renderSlide(); });
-  $('dprev').addEventListener('click', function (e) { e.stopPropagation(); S.slide--; renderSlide(); });
-  $('dnext').addEventListener('click', function (e) { e.stopPropagation(); S.slide++; renderSlide(); });
+  $('dprev').addEventListener('click', function (e) { e.stopPropagation(); if (S.detail && S.detail.rolo) { $('dframe').scrollBy({ left: -$('dframe').clientWidth * 0.6, behavior: 'smooth' }); return; } S.slide--; renderSlide(); });
+  $('dnext').addEventListener('click', function (e) { e.stopPropagation(); if (S.detail && S.detail.rolo) { $('dframe').scrollBy({ left: $('dframe').clientWidth * 0.6, behavior: 'smooth' }); return; } S.slide++; renderSlide(); });
   $('dclose').addEventListener('click', function (e) { e.stopPropagation(); closeDetail(); });
   $('detail').addEventListener('click', closeDetail);
   $('dinner').addEventListener('click', function (e) { e.stopPropagation(); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeDetail(); openMenu(false); $('contact').hidden = true; }
-    if (S.detail && slidesOf(S.detail).length > 1) { if (e.key === 'ArrowRight') { S.slide++; renderSlide(); } if (e.key === 'ArrowLeft') { S.slide--; renderSlide(); } }
+    if (S.detail && S.detail.rolo) { if (e.key === 'ArrowRight') $('dframe').scrollBy({ left: 400, behavior: 'smooth' }); if (e.key === 'ArrowLeft') $('dframe').scrollBy({ left: -400, behavior: 'smooth' }); } else if (S.detail && slidesOf(S.detail).length > 1) { if (e.key === 'ArrowRight') { S.slide++; renderSlide(); } if (e.key === 'ArrowLeft') { S.slide--; renderSlide(); } }
   });
 
   /* ---------- lápis de carvão ---------- */
