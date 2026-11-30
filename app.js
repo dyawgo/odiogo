@@ -23,6 +23,7 @@
     gov: ['Governo de Portugal', 'Portuguese Government'], job3: ['Videógrafo oficial do XIX, XX e XXI Governos', 'Official videographer for the 19th, 20th and 21st Governments'],
     job5: ['Edição vídeo', 'Video editing'], job6: ['Imagem, edição vídeo e régie', 'Camera, video editing and studio control'],
     about: ['Sobre', 'About'],
+    share: ['partilhar', 'share'], copied: ['Link copiado', 'Link copied'],
     ab_h: ['Curioso por natureza. Editor de vídeo e motion designer, em Lisboa.', 'Curious by nature. Video editor and motion designer based in Lisbon.'],
     ab_p1: ['Quando não sei como se faz uma coisa, vou descobrir. Foi assim que aprendi a montar, a animar e a programar — e foi assim que nasceu este site: em vez de escolher um template, quis construí-lo eu, linha a linha.', 'When I don’t know how something is done, I go and find out. That’s how I learned to edit, to animate and to code — and it’s how this website came to be: instead of picking a template, I wanted to build it myself, line by line.'],
     ab_p2: ['No trabalho, essa curiosidade traduz-se numa forma de fazer: pego nas ferramentas que já existem — Premiere, After Effects, IA — e ligo-as com pequenas extensões e automatismos feitos à medida. Assim o tempo vai para as decisões criativas, não para as tarefas repetidas.', 'At work, that curiosity becomes a way of working: I take the tools that already exist — Premiere, After Effects, AI — and connect them with small custom extensions and automations. That way the time goes into creative decisions, not repetitive tasks.'],
@@ -370,10 +371,36 @@
 
   /* ---------- arranque ---------- */
   var sf = store.sget('odiogo-filter'); if (sf && FL.indexOf(sf) >= 0) S.filter = sf;
-  var startView = (location.hash === '#projetos' || location.hash === '#projects' || store.sget('odiogo-view') === 'projects') ? 'projects' : store.sget('odiogo-view') === 'about' ? 'about' : 'card';
+  var H0 = location.hash.replace('#', ''), deepP = /^p-/.test(H0) ? H0.slice(2) : null;
+  var startView = (deepP || H0 === 'projetos' || H0 === 'projects') ? 'projects' : (H0 === 'about' || H0 === 'sobre') ? 'about' : (H0 === 'contacto' || H0 === 'contact') ? 'card' : store.sget('odiogo-view') === 'projects' ? 'projects' : store.sget('odiogo-view') === 'about' ? 'about' : 'card';
   applyFlip();
   S.mobile = isMobile();
   setView(startView);
+  if (deepP && P.some(function (p) { return p.id === deepP; })) openDetail(deepP);
+  if (H0 === 'contacto' || H0 === 'contact') $('contact').hidden = false;
+  /* partilhar */
+  $('sharelbl').textContent = tr('share');
+  $('sharebtn').setAttribute('aria-label', tr('share'));
+  var shareURL = function () {
+    var b = 'https://odiogo.pt/';
+    if (!$('contact').hidden) return b + '#contacto';
+    if (S.detail) return b + '#p-' + S.detail.id;
+    if (S.view === 'about') return b + '#about';
+    if (S.view === 'projects') return b + '#projetos';
+    return b;
+  };
+  var shareSync = function () { $('sharebtn').hidden = !(S.view !== 'card' || S.detail || !$('contact').hidden); };
+  setInterval(shareSync, 300); shareSync();
+  var toastT = null;
+  var toast = function (t) { var el = $('sharetoast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 1800); };
+  $('sharebtn').addEventListener('click', function (e) {
+    e.stopPropagation(); var u = shareURL();
+    if (S.mobile && navigator.share) { navigator.share({ title: document.title, url: u }).catch(function () {}); return; }
+    var done = function () { toast(tr('copied')); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function () { fallback(u); });
+    else fallback(u);
+    function fallback(t) { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (er) {} ta.remove(); }
+  });
   window.addEventListener('resize', function () { S.x = 0; S.y = 0; fit(); growCanvas(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); growCanvas(); });
   setTimeout(function () { fit(); growCanvas(); }, 400);
