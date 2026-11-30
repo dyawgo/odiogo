@@ -22,13 +22,20 @@
     cml: ['Câmara Municipal de Lisboa', 'Lisbon City Council'], job2: ['Edição vídeo e motion graphics', 'Video editing and motion graphics'],
     gov: ['Governo de Portugal', 'Portuguese Government'], job3: ['Videógrafo oficial do XIX, XX e XXI Governos', 'Official videographer for the 19th, 20th and 21st Governments'],
     job5: ['Edição vídeo', 'Video editing'], job6: ['Imagem, edição vídeo e régie', 'Camera, video editing and studio control'],
+    about: ['Sobre', 'About'],
+    ab_h: ['Editor de vídeo e motion designer, em Lisboa.', 'Video editor and motion designer based in Lisbon.'],
+    ab_p1: ['Há mais de quinze anos que transformo ideias, arquivos de imagem e números em vídeo que as pessoas veem até ao fim — para marcas, instituições e projetos de autor.', 'For over fifteen years I have been turning ideas, footage archives and raw numbers into video people actually watch to the end — for brands, public institutions and personal projects.'],
+    ab_p2: ['Antes de tocar num projeto, gosto de perceber o que está por trás dele e de encontrar a resposta mais simples que funcione. Construo as minhas próprias ferramentas e uso IA no processo: ganho rapidez sem largar o detalhe.', 'Before touching a project I like to understand what sits behind it, and to find the simplest answer that works. I build my own tools and bring AI into the process — faster, without losing the detail.'],
+    ab_list: ['<li>Edição</li><li>Motion graphics</li><li>Direção criativa</li><li>MUPI &amp; ecrãs de rua</li><li>Conteúdo para redes</li><li>Genéricos</li>', '<li>Editing</li><li>Motion graphics</li><li>Creative direction</li><li>DOOH &amp; street screens</li><li>Social content</li><li>Title sequences</li>'],
+    ab_p3: ['Trabalhei com a Câmara Municipal de Lisboa, o Governo de Portugal, a Fundação Francisco Manuel dos Santos e o estúdio Dialogue, entre outros.', 'I have worked with Lisbon City Council, the Portuguese Government, the Francisco Manuel dos Santos Foundation and the Dialogue studio, among others.'],
+    ab_cl: ['Disponível para freelance.', 'Available for freelance.'],
     sel: ['Seleção', 'Selected'], all: ['Todos', 'All'], still: ['Still', 'Still'], edicao: ['Edição', 'Editing'], motion: ['Motion', 'Motion'], foto: ['Fotografia', 'Photography'], design: ['Design', 'Design'], index: ['Index', 'Index'],
     year: ['Ano', 'Year'], project: ['Projeto', 'Project'], type: ['Tipo', 'Type'], client: ['Cliente', 'Client'],
     video: ['Vídeo', 'Video'], close: ['Fechar', 'Close'], back: ['Voltar ao cartão', 'Back to card']
   };
   var CLIENT = { CML: ['Câmara Municipal de Lisboa', 'Lisbon City Council'], GOV: ['Governo de Portugal', 'Portuguese Government'], 'Pessoal': ['Pessoal', 'Personal'], 'Associação LOCALS': ['Associação LOCALS', 'LOCALS Association'] };
   var tr = function (k) { return T[k] ? T[k][L] : k; };
-  Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = tr(el.getAttribute('data-t')); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { var k = el.getAttribute('data-t'); if (k === 'ab_list') el.innerHTML = tr(k); else el.textContent = tr(k); });
 
   /* ---------- cartão: cor, nome, data, número ---------- */
   var last = parseInt(store.get('odiogo-card-colour'), 10);
@@ -125,10 +132,11 @@
     S.view = v;
     $('cardview').hidden = v !== 'card';
     $('projview').hidden = v !== 'projects';
+    $('aboutview').hidden = v !== 'about';
     $('burger').hidden = false;
     remember(v);
     window.scrollTo(0, 0);
-    if (v === 'card') setTimeout(fit, 30); else renderProjects();
+    if (v === 'card') setTimeout(fit, 30); else if (v === 'projects') renderProjects(); else if (v === 'about') aboutPlay(false);
     growCanvas();
   };
   $('projlink').addEventListener('click', function (e) { e.stopPropagation(); S.filter = 'sel'; store.sset('odiogo-filter', 'sel'); renderProjects(); setView('projects'); });
@@ -141,7 +149,21 @@
   var openMenu = function (o) { $('menu').hidden = !o; $('burger').hidden = o; };
   $('burger').addEventListener('click', function () { openMenu(true); });
   $('menuclose').addEventListener('click', function () { openMenu(false); });
-  $('m-info').addEventListener('click', function () { openMenu(false); closeDetail(); setView('card'); if (S.turns % 2 === 0) setTimeout(flip, 120); });
+  $('m-info').addEventListener('click', function () { openMenu(false); closeDetail(); setView('about'); });
+  $('aboutback').addEventListener('click', function () { setView('card'); });
+  /* About: animação tipo gif. Acrescentar fotos a ABF (a primeira é a do cartão). */
+  var ABF = ['assets/about/a00.jpg','assets/about/a01.jpg','assets/about/a02.jpg','assets/about/a03.jpg','assets/about/a04.jpg','assets/about/a05.jpg','assets/about/a06.jpg','assets/about/a07.jpg','assets/about/a08.jpg','assets/about/a09.jpg'];
+  ABF.forEach(function (f) { var i = new Image(); i.src = f; });
+  var abT = null, abK = 0;
+  var abStop = function () { clearInterval(abT); abT = null; abK = 0; $('abimg').src = ABF[0]; };
+  var aboutPlay = function (loop) {
+    if (ABF.length < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    clearInterval(abT); abK = 0;
+    abT = setInterval(function () { abK++; if (!loop && abK >= ABF.length) { abStop(); return; } $('abimg').src = ABF[abK % ABF.length]; }, 160);
+  };
+  $('abphoto').addEventListener('mouseenter', function () { aboutPlay(true); });
+  $('abphoto').addEventListener('mouseleave', abStop);
+  $('abphoto').addEventListener('click', function () { if (!abT) aboutPlay(false); });
   $('m-proj').addEventListener('click', function () { openMenu(false); S.filter = 'sel'; store.sset('odiogo-filter', 'sel'); renderProjects(); setView('projects'); });
   $('m-contact').addEventListener('click', function () { openMenu(false); $('contact').hidden = false; });
   $('contact').addEventListener('click', function () { $('contact').hidden = true; });
@@ -348,7 +370,7 @@
 
   /* ---------- arranque ---------- */
   var sf = store.sget('odiogo-filter'); if (sf && FL.indexOf(sf) >= 0) S.filter = sf;
-  var startView = (location.hash === '#projetos' || location.hash === '#projects' || store.sget('odiogo-view') === 'projects') ? 'projects' : 'card';
+  var startView = (location.hash === '#projetos' || location.hash === '#projects' || store.sget('odiogo-view') === 'projects') ? 'projects' : store.sget('odiogo-view') === 'about' ? 'about' : 'card';
   applyFlip();
   S.mobile = isMobile();
   setView(startView);
