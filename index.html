@@ -100,6 +100,8 @@ a{color:#2A211B;text-decoration:none}a:hover{color:#A8441A}
 .pframe iframe,.pframe video,.pframe img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
 .pctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .pcap{margin:0;font-size:14px;line-height:1.35}
+.pframe.isimg{background:transparent}.pframe.isimg img{background:transparent}
+.dgroups{display:flex;gap:8px;margin:0 0 14px}.dgroups[hidden]{display:none}.dgrp{font-family:'Special Elite',monospace;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border:1px solid #2A211B;border-radius:6px 6px 0 0;background:rgba(201,191,176,.45);color:#2A211B;cursor:pointer}.dgrp.on{background:#F3EEE5;font-weight:600}
 .pnav{display:flex;align-items:center;gap:6px}
 .parr{border:0;background:transparent;cursor:pointer;width:48px;height:44px;display:inline-flex;align-items:center;justify-content:center;mix-blend-mode:multiply}.parr:hover svg path{stroke-width:2.4}
 .pcount{font-size:15px;min-width:52px;text-align:center}
@@ -248,6 +250,7 @@ a{color:#2A211B;text-decoration:none}a:hover{color:#A8441A}
 <button class="dclose" id="dclose" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4.5 C 9 9.5, 13 13, 18 18.2 M18.4 4 C 13 9, 9.5 12.8, 3.8 18" fill="none" stroke="#1E1712" stroke-width="1.9" stroke-linecap="round"/></svg></button>
 <div class="dhead"><span class="stamp dyear" id="dyear"></span><h3 class="print dtitle" id="dtitle"></h3></div>
 <div class="dmeta" id="dmeta"></div>
+<div class="dgroups" id="dgroups" hidden></div>
 <div class="pstage">
 <div class="pframe" id="dframe"></div>
 <div class="pctrl">
