@@ -80,7 +80,7 @@
   };
   var applyFlip = function () {
     flipper.style.transform = 'rotateY(' + (S.turns * 180) + 'deg)';
-    flipper.classList.toggle('isflip', S.turns % 2 === 1);
+    flipper.classList.toggle('isflip', Math.abs(S.turns % 2) === 1);
   };
   var flip = function () { S.turns++; applyFlip(); };
   var fit = function () {
