@@ -25,7 +25,7 @@
     about: ['Sobre', 'About'],
     share: ['partilhar', 'share'], copied: ['Link copiado', 'Link copied'],
     ab_h: ['Crio visuais para marcas e instituições, do briefing à entrega.', 'I create visuals for brands and institutions, from brief to delivery.'],
-    ab_p1: ['Atrás da câmara e na pós-produção: filmo e fotografo, depois monto e animo. Um projeto pode ficar comigo da captação à entrega final.', 'Behind the camera and in post: I shoot video and stills, then edit and animate. A project can stay with me from capture to final delivery.'],
+    ab_p1: ['Atrás da câmara e atrás do computador: filmo e fotografo, depois monto e animo. Um projeto pode ficar comigo da captação à entrega final.', 'Behind the camera and behind the computer: I shoot video and photographs, then edit and animate. A project can stay with me from capture to final delivery.'],
     ab_p1b: ['Trabalho sozinho, mas entro bem numa equipa maior, em qualquer fase do processo. Quando o projeto pede mais gente, chamo pessoas de confiança com quem já trabalhei.', 'I work on my own, but I fit easily into a larger team, at any stage of the process. When a project needs more people, I bring in people I trust and have worked with before.'],
     ab_p2: ['Gosto de viajar e de cozinhar para a minha família.', 'I like to travel and to cook for my family.'],
     ab_p2b: ['Trabalho dos dois lados da câmara: filmo e fotografo, depois monto e animo. Um projeto pode ficar comigo da captação à entrega final.', 'I work on both sides of the camera: I shoot video and stills, then edit and animate. A project can stay with me from capture to final delivery.'],
