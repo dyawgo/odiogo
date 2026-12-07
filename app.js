@@ -15,7 +15,7 @@
   document.documentElement.lang = PT ? 'pt' : 'en';
   var T = {
     projects: ['Projetos', 'Projects'], contacts: ['Contactos', 'Contact'], contact: ['Contacto', 'Contact'],
-    bio1: ['Trabalho em vídeo — edição, motion graphics e direção criativa — com marcas e instituições.', 'I work in video — editing, motion graphics and creative direction — with brands and institutions.'],
+    bio1: ['Trabalho em vídeo (edição, motion graphics e direção criativa) com marcas e instituições.', 'I work in video (editing, motion graphics and creative direction) with brands and institutions.'],
     bio2: ['Interessa-me perceber o que está por trás de cada projeto e encontrar a melhor resposta, da forma mais eficiente. Construo ferramentas à medida e integro IA no meu processo, ganhando rapidez sem comprometer o detalhe.', 'I care about understanding what lies behind each project and finding the best answer, as efficiently as possible. I build my own tools and bring AI into my process, gaining speed without compromising on detail.'],
     exp: ['Experiência Profissional', 'Work Experience'], present: ['presente', 'present'],
     job1: ['Direção criativa, vídeo, fotografia, edição e motion graphics. Lidero projetos de forma autónoma ou integro equipas, em qualquer fase: ideia, rodagem, edição ou entrega.', 'Creative direction, video, photography, editing and motion graphics. I lead projects on my own or join teams at any stage: idea, shoot, edit or delivery.'],
@@ -25,8 +25,8 @@
     about: ['Sobre', 'About'],
     share: ['partilhar', 'share'], copied: ['Link copiado', 'Link copied'],
     ab_h: ['Curioso por natureza. Editor de vídeo e motion designer, em Lisboa.', 'Curious by nature. Video editor and motion designer based in Lisbon.'],
-    ab_p1: ['Quando não sei como se faz uma coisa, vou descobrir. Foi assim que aprendi a montar, a animar e a programar — e foi assim que nasceu este site: em vez de escolher um template, quis construí-lo eu, linha a linha.', 'When I don’t know how something is done, I go and find out. That’s how I learned to edit, to animate and to code — and it’s how this website came to be: instead of picking a template, I wanted to build it myself, line by line.'],
-    ab_p2: ['No trabalho, essa curiosidade traduz-se numa forma de fazer: pego nas ferramentas que já existem — Premiere, After Effects, IA — e ligo-as com pequenas extensões e automatismos feitos à medida. Assim o tempo vai para as decisões criativas, não para as tarefas repetidas.', 'At work, that curiosity becomes a way of working: I take the tools that already exist — Premiere, After Effects, AI — and connect them with small custom extensions and automations. That way the time goes into creative decisions, not repetitive tasks.'],
+    ab_p1: ['Quando não sei como se faz uma coisa, vou descobrir. Foi assim que aprendi a montar, a animar e a programar. E foi assim que nasceu este site: em vez de escolher um template, quis construí-lo eu, linha a linha.', 'When I don’t know how something is done, I go and find out. That’s how I learned to edit, to animate and to code. And it’s how this website came to be: instead of picking a template, I wanted to build it myself, line by line.'],
+    ab_p2: ['No trabalho, essa curiosidade traduz-se numa forma de fazer: pego nas ferramentas que já existem (Premiere, After Effects, IA) e ligo-as com pequenas extensões e automatismos feitos à medida. Assim o tempo vai para as decisões criativas, não para as tarefas repetidas.', 'At work, that curiosity becomes a way of working: I take the tools that already exist (Premiere, After Effects, AI) and connect them with small custom extensions and automations. That way the time goes into creative decisions, not repetitive tasks.'],
     ab_p2b: ['Trabalho dos dois lados da câmara: filmo e fotografo, depois monto e animo. Um projeto pode ficar comigo da captação à entrega final.', 'I work on both sides of the camera: I shoot video and stills, then edit and animate. A project can stay with me from capture to final delivery.'],
     ab_list: ['<li>Edição</li><li>Motion graphics</li><li>Direção criativa</li><li>MUPI &amp; ecrãs de rua</li><li>Conteúdo para redes</li><li>Vídeo</li><li>Fotografia</li>', '<li>Editing</li><li>Motion graphics</li><li>Creative direction</li><li>DOOH &amp; street screens</li><li>Social content</li><li>Video</li><li>Photography</li>'],
     ab_p3: ['Trabalhei com a Câmara Municipal de Lisboa, o Governo de Portugal, a Fundação Francisco Manuel dos Santos e o estúdio Dialogue, entre outros.', 'I have worked with Lisbon City Council, the Portuguese Government, the Francisco Manuel dos Santos Foundation and the Dialogue studio, among others.'],
@@ -121,7 +121,20 @@
   };
   wrap.addEventListener('pointerup', endDrag);
   wrap.addEventListener('pointercancel', function () { D = null; applyCard(false); });
-  wrap.addEventListener('click', function (e) { if (S.mobile && !skip(e.target)) flip(); });
+  var SW = null, swFlip = false;
+  wrap.addEventListener('touchstart', function (e) { if (!S.mobile || e.touches.length !== 1) return; SW = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  wrap.addEventListener('touchend', function (e) {
+    if (!SW) return; var t = e.changedTouches[0], dx = t.clientX - SW.x, dy = t.clientY - SW.y; SW = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { swFlip = true; S.turns += dx > 0 ? 1 : -1; applyFlip(); setTimeout(function () { swFlip = false; }, 400); }
+  }, { passive: true });
+  wrap.addEventListener('click', function (e) { if (swFlip) return; if (S.mobile && !skip(e.target)) flip(); });
+  /* computador: scroll para baixo no cartão abre os projetos */
+  var wheelT = 0;
+  window.addEventListener('wheel', function (e) {
+    if (S.mobile || S.view !== 'card' || !$('contact').hidden || !$('menu').hidden) return;
+    if (e.deltaY > 25 && Date.now() - wheelT > 800) { wheelT = Date.now(); S.filter = 'sel'; store.sset('odiogo-filter', 'sel'); renderProjects(); setView('projects'); window.scrollTo(0, 0); }
+  }, { passive: true });
+
   $('info').addEventListener('click', function (e) { e.stopPropagation(); flip(); });
   $('flipback').addEventListener('click', function (e) { e.stopPropagation(); flip(); });
 
@@ -138,7 +151,7 @@
     $('burger').hidden = false;
     remember(v);
     window.scrollTo(0, 0);
-    if (v === 'card') setTimeout(fit, 30); else if (v === 'projects') renderProjects(); else if (v === 'about') aboutPlay(false);
+    if (v === 'card') setTimeout(fit, 30); else if (v === 'projects') renderProjects();
     growCanvas();
   };
   $('projlink').addEventListener('click', function (e) { e.stopPropagation(); S.filter = 'sel'; store.sset('odiogo-filter', 'sel'); renderProjects(); setView('projects'); });
@@ -153,19 +166,25 @@
   $('menuclose').addEventListener('click', function () { openMenu(false); });
   $('m-info').addEventListener('click', function () { openMenu(false); closeDetail(); setView('about'); });
   $('aboutback').addEventListener('click', function () { setView('card'); });
-  /* About: animação tipo gif. Acrescentar fotos a ABF (a primeira é a do cartão). */
-  var ABF = ['assets/about/a00.jpg','assets/about/a01.jpg','assets/about/a02.jpg','assets/about/a03.jpg','assets/about/a04.jpg','assets/about/a05.jpg','assets/about/a06.jpg','assets/about/a07.jpg','assets/about/a08.jpg','assets/about/a09.jpg','assets/about/a10.jpg','assets/about/a11.jpg'];
-  ABF.forEach(function (f) { var i = new Image(); i.src = f; });
-  var abT = null, abK = 0;
-  var abStop = function () { clearInterval(abT); abT = null; abK = 0; $('abimg').src = ABF[0]; };
-  var aboutPlay = function (loop) {
-    if (ABF.length < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    clearInterval(abT); abK = 0;
-    abT = setInterval(function () { abK++; if (!loop && abK >= ABF.length) { abStop(); return; } $('abimg').src = ABF[abK % ABF.length]; }, 160);
-  };
-  $('abphoto').addEventListener('mouseenter', function () { aboutPlay(true); });
-  $('abphoto').addEventListener('mouseleave', abStop);
-  $('abphoto').addEventListener('click', function () { if (!abT) aboutPlay(false); });
+  /* About: foto em 3D que segue o rato / o dedo */
+  (function () {
+    var ph = $('abphoto'), im = $('abimg'), gl = document.createElement('span'); gl.className = 'ab-glare'; ph.appendChild(gl);
+    var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+    var paint = function () {
+      cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+      ph.style.transform = 'perspective(900px) rotateX(' + (-cy * 14).toFixed(2) + 'deg) rotateY(' + (cx * 16).toFixed(2) + 'deg) rotate(-1.5deg)';
+      im.style.transform = 'translate3d(' + (-cx * 14).toFixed(1) + 'px,' + (-cy * 14).toFixed(1) + 'px,0) scale(1.08)';
+      gl.style.background = 'radial-gradient(circle at ' + (50 + cx * 45).toFixed(1) + '% ' + (50 + cy * 45).toFixed(1) + '%, rgba(255,255,255,.28), rgba(255,255,255,0) 55%)';
+      raf = (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001) ? requestAnimationFrame(paint) : null;
+    };
+    var go = function () { if (!raf) raf = requestAnimationFrame(paint); };
+    var aim = function (x, y) { var r = ph.getBoundingClientRect(); tx = Math.max(-1, Math.min(1, (x - r.left) / r.width * 2 - 1)); ty = Math.max(-1, Math.min(1, (y - r.top) / r.height * 2 - 1)); go(); };
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.addEventListener('pointermove', function (e) { if (S.view !== 'about') return; if (e.pointerType === 'mouse' || e.buttons) aim(e.clientX, e.clientY); });
+    ph.addEventListener('pointerdown', function (e) { aim(e.clientX, e.clientY); });
+    document.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') { tx = 0; ty = 0; go(); } });
+  })();
+
   $('m-proj').addEventListener('click', function () { openMenu(false); S.filter = 'sel'; store.sset('odiogo-filter', 'sel'); renderProjects(); setView('projects'); });
   $('m-contact').addEventListener('click', function () { openMenu(false); $('contact').hidden = false; });
   $('contact').addEventListener('click', function () { $('contact').hidden = true; });
