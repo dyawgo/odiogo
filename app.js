@@ -162,7 +162,7 @@
   $('totop').addEventListener('click', function (e) { e.stopPropagation(); var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' }); });
 
   /* ---------- menu e contactos ---------- */
-  var openMenu = function (o) { $('menu').hidden = !o; $('burger').hidden = o; if (typeof shareSync === 'function') shareSync(); };
+  var openMenu = function (o) { if (o) $('m-id').hidden = S.view === 'card' && !S.detail; $('menu').hidden = !o; $('burger').hidden = o; if (typeof shareSync === 'function') shareSync(); };
   $('burger').addEventListener('click', function () { openMenu(true); });
   $('menuclose').addEventListener('click', function () { openMenu(false); });
   $('m-id').addEventListener('click', function () { openMenu(false); closeDetail(); $('contact').hidden = true; setView('card'); });
