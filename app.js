@@ -174,7 +174,7 @@
     if (!gl) return;
     var N = 180, Z = 0.55, YAW = 0.5, PITCH = 0.32;
     var vs = 'attribute vec3 p;attribute vec2 t;uniform mat4 m;varying vec2 v;varying float d;void main(){v=t;d=p.z;gl_Position=m*vec4(p,1.0);}';
-    var fs = 'precision mediump float;uniform sampler2D s;varying vec2 v;varying float d;void main(){vec2 q=clamp(v,0.0,1.0);float o=length(v-q);vec3 c=texture2D(s,q).rgb;vec3 bg=vec3(0.80,0.80,0.79);c=mix(c,bg,smoothstep(0.0,0.06,o));gl_FragColor=vec4(c*(0.82+0.3*d),1.0);}';
+    var fs = 'precision mediump float;uniform sampler2D s;varying vec2 v;varying float d;void main(){vec2 q=clamp(v,0.0,1.0);float o=length(v-q);vec3 c=texture2D(s,q).rgb;vec3 bg=vec3(0.57,0.51,0.43);c=mix(c,bg,smoothstep(0.0,0.3,o));gl_FragColor=vec4(c*(0.92+0.12*d),1.0);}';
     var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
@@ -218,7 +218,7 @@
     var draw = function () {
       var w = clip.clientWidth, h = clip.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0.13, 0.12, 0.11, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0.57, 0.51, 0.43, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
       gl.useProgram(pr); gl.uniformMatrix4fv(gl.getUniformLocation(pr, 'm'), false, mat(rx * YAW, ry * PITCH, w / h));
       gl.drawElements(gl.TRIANGLES, nIdx, (ready & 4) ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
     };
@@ -233,7 +233,7 @@
     var aim = function (x, y) { var r = box.getBoundingClientRect(), nx = (x - r.left) / r.width * 2 - 1, ny = (y - r.top) / r.height * 2 - 1, inside = Math.abs(nx) <= 1 && Math.abs(ny) <= 1, g = inside ? 1.3 : 0.06, lim = inside ? 1 : 0.18; idle = false; tx = Math.max(-lim, Math.min(lim, nx * g)); ty = Math.max(-lim, Math.min(lim, ny * g)); };
     document.addEventListener('pointermove', function (e) { if (S.view === 'about' && (e.pointerType === 'mouse' || e.buttons)) aim(e.clientX, e.clientY); });
     box.addEventListener('pointerdown', function (e) { aim(e.clientX, e.clientY); });
-    load('assets/foto.jpg', tex); load('assets/about/depth.png', build);
+    load('assets/about/sombra.jpg', tex); load('assets/about/depth-sombra.png', build);
   })();
 
   $('m-proj').addEventListener('click', function () { openMenu(false); S.filter = 'sel'; store.sset('odiogo-filter', 'sel'); renderProjects(); setView('projects'); });
