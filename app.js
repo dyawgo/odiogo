@@ -476,7 +476,7 @@
     if (S.view === 'projects') return b + '#projetos';
     return b;
   };
-  var shareSync = function () { $('sharebtn').hidden = !(S.view !== 'card' || S.detail || !$('contact').hidden); };
+  var shareSync = function () { $('sharebtn').hidden = !$('menu').hidden || !(S.view !== 'card' || S.detail || !$('contact').hidden); };
   setInterval(shareSync, 300); shareSync();
   var toastT = null;
   var toast = function (t) { var el = $('sharetoast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 1800); };
