@@ -165,6 +165,7 @@
   var openMenu = function (o) { $('menu').hidden = !o; $('burger').hidden = o; if (typeof shareSync === 'function') shareSync(); };
   $('burger').addEventListener('click', function () { openMenu(true); });
   $('menuclose').addEventListener('click', function () { openMenu(false); });
+  $('m-id').addEventListener('click', function () { openMenu(false); closeDetail(); $('contact').hidden = true; setView('card'); });
   $('m-info').addEventListener('click', function () { openMenu(false); closeDetail(); setView('about'); });
   $('aboutback').addEventListener('click', function () { setView('card'); });
   /* About: cara em 3D (mapa de profundidade) dentro da moldura */
