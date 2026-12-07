@@ -131,6 +131,14 @@ a{color:#2A211B;text-decoration:none}a:hover{color:#A8441A}
 .ab-h,.pct,.dtitle{font-weight:700!important}
 .pct{transform:none!important}
 .ab-text p{font-size:15px;line-height:1.7}
+
+/* sem efeito de tinta gasta fora do cartão */
+.menu *,.projview *,.aboutview *,.detail *,.cnote *{-webkit-mask-image:none!important;mask-image:none!important}
+.menuitem{font-size:clamp(25px,4.55vw,39px)!important}
+.pvstamp{font-size:clamp(26px,4.55vw,44px)!important}
+/* carimbo Last Update por cima da seta de virar */
+.lustamp{position:absolute!important;right:26px;bottom:66px;margin:0!important;opacity:.85;z-index:4;pointer-events:none}
+@media(max-width:700px){#flipback{bottom:10px}.lustamp{right:14px;bottom:48px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -215,8 +223,7 @@ a{color:#2A211B;text-decoration:none}a:hover{color:#A8441A}
 <p class="print" style="margin:0;font-size:15px;line-height:1.5"><b style="font-weight:600" data-t="bio1">Trabalho em vídeo (edição, motion graphics e direção criativa) com marcas e instituições.</b></p>
 <p class="print" style="margin:0;font-size:14px;line-height:1.5" data-t="bio2">Interessa-me perceber o que está por trás de cada projeto e encontrar a melhor resposta, da forma mais eficiente. Construo ferramentas à medida e integro IA no meu processo, ganhando rapidez sem comprometer o detalhe.</p>
 </div>
-<a class="cvbtn dlcv" href="assets/Diogo-Seoane-Gomes-CV.pdf" download target="_blank" rel="noopener"><svg class="loop" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M18 37 C 6 14, 68 3, 121 5 C 171 7, 198 18, 193 33 C 187 50, 120 58, 69 55 C 27 52, 3 43, 11 27 C 16 16, 43 8, 74 7" fill="none" stroke="#26231F" stroke-width="1.7" stroke-linecap="round" opacity="0.8" vector-effect="non-scaling-stroke"/><path d="M26 40 C 12 20, 64 8, 118 9 C 166 11, 192 21, 188 34 C 184 47, 122 53, 72 51" fill="none" stroke="#26231F" stroke-width="1" stroke-linecap="round" opacity="0.35" vector-effect="non-scaling-stroke"/></svg>download cv.pdf<svg width="18" height="26" viewBox="0 0 22 34" aria-hidden="true" style="margin-left:6px;overflow:visible"><path d="M9 2 C 12 10, 13 18, 11 29" fill="none" stroke="#26231F" stroke-width="1.9" stroke-linecap="round"/><path d="M3.5 22.5 C 6 25, 8.5 27.5, 11 30 C 13 27, 15.5 24.5 18.5 22.5" fill="none" stroke="#26231F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<div class="stamp lustamp" aria-hidden="true">Last Update · 2026</div>
+<a class="cvbtn dlcv" href="assets/Diogo-Seoane-Gomes-CV.pdf" download target="_blank" rel="noopener"><svg class="loop" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M18 37 C 6 14, 68 3, 121 5 C 171 7, 198 18, 193 33 C 187 50, 120 58, 69 55 C 27 52, 3 43, 11 27 C 16 16, 43 8, 74 7" fill="none" stroke="#26231F" stroke-width="1.7" stroke-linecap="round" opacity="0.8" vector-effect="non-scaling-stroke"/><path d="M26 40 C 12 20, 64 8, 118 9 C 166 11, 192 21, 188 34 C 184 47, 122 53, 72 51" fill="none" stroke="#26231F" stroke-width="1" stroke-linecap="round" opacity="0.35" vector-effect="non-scaling-stroke"/></svg>download cv.pdf</a>
 </div>
 <div style="flex:999 1 330px;min-width:0;display:flex;flex-direction:column;gap:10px">
 <div class="print" style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase" data-t="exp">Experiência Profissional</div>
@@ -236,6 +243,7 @@ a{color:#2A211B;text-decoration:none}a:hover{color:#A8441A}
 </div>
 </div>
 </div>
+<div class="stamp lustamp" aria-hidden="true">Last Update · 2026</div>
 <button class="cvbtn backbtn" id="flipback" aria-label="Voltar"><svg width="40" height="26" viewBox="0 0 34 22" aria-hidden="true" style="overflow:visible"><path d="M2 14 C 9 8, 17 6, 29 9" fill="none" stroke="#26231F" stroke-width="1.7" stroke-linecap="round"/><path d="M22 3.5 C 25 6, 27.5 7.5, 30 9.2 C 27 11, 24.5 13, 22.5 16" fill="none" stroke="#26231F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </section>
 

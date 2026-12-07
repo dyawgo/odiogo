@@ -230,7 +230,7 @@
     var kick = function () { if (!raf && (ready & 3) === 3 && S.view === 'about') raf = requestAnimationFrame(loop); };
     var start = function () { if ((ready & 3) !== 3) return; cv.className = 'ab-gl'; clip.appendChild(cv); img.style.visibility = 'hidden'; kick(); };
     setInterval(kick, 500);
-    var aim = function (x, y) { var r = box.getBoundingClientRect(); idle = false; tx = Math.max(-1, Math.min(1, ((x - r.left) / r.width * 2 - 1) * 1.3)); ty = Math.max(-1, Math.min(1, ((y - r.top) / r.height * 2 - 1) * 1.3)); };
+    var aim = function (x, y) { var r = box.getBoundingClientRect(), nx = (x - r.left) / r.width * 2 - 1, ny = (y - r.top) / r.height * 2 - 1, inside = Math.abs(nx) <= 1 && Math.abs(ny) <= 1, g = inside ? 1.3 : 0.06, lim = inside ? 1 : 0.18; idle = false; tx = Math.max(-lim, Math.min(lim, nx * g)); ty = Math.max(-lim, Math.min(lim, ny * g)); };
     document.addEventListener('pointermove', function (e) { if (S.view === 'about' && (e.pointerType === 'mouse' || e.buttons)) aim(e.clientX, e.clientY); });
     box.addEventListener('pointerdown', function (e) { aim(e.clientX, e.clientY); });
     load('assets/foto.jpg', tex); load('assets/about/depth.png', build);
