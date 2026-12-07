@@ -167,23 +167,73 @@
   $('menuclose').addEventListener('click', function () { openMenu(false); });
   $('m-info').addEventListener('click', function () { openMenu(false); closeDetail(); setView('about'); });
   $('aboutback').addEventListener('click', function () { setView('card'); });
-  /* About: foto em 3D que segue o rato / o dedo */
+  /* About: cara em 3D (mapa de profundidade) dentro da moldura */
   (function () {
-    var ph = $('abphoto'), im = $('abimg'), gl = document.createElement('span'); gl.className = 'ab-glare'; ph.appendChild(gl);
-    var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
-    var paint = function () {
-      cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
-      ph.style.transform = 'perspective(900px) rotateX(' + (-cy * 14).toFixed(2) + 'deg) rotateY(' + (cx * 16).toFixed(2) + 'deg) rotate(-1.5deg)';
-      im.style.transform = 'translate3d(' + (-cx * 14).toFixed(1) + 'px,' + (-cy * 14).toFixed(1) + 'px,0) scale(1.08)';
-      gl.style.background = 'radial-gradient(circle at ' + (50 + cx * 45).toFixed(1) + '% ' + (50 + cy * 45).toFixed(1) + '%, rgba(255,255,255,.28), rgba(255,255,255,0) 55%)';
-      raf = (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001) ? requestAnimationFrame(paint) : null;
+    var box = $('abphoto'), clip = box.querySelector('.ab-clip'), img = $('abimg');
+    var cv = document.createElement('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: false });
+    if (!gl) return;
+    var N = 180, Z = 0.55, YAW = 0.5, PITCH = 0.32;
+    var vs = 'attribute vec3 p;attribute vec2 t;uniform mat4 m;varying vec2 v;varying float d;void main(){v=t;d=p.z;gl_Position=m*vec4(p,1.0);}';
+    var fs = 'precision mediump float;uniform sampler2D s;varying vec2 v;varying float d;void main(){vec2 q=clamp(v,0.0,1.0);float o=length(v-q);vec3 c=texture2D(s,q).rgb;vec3 bg=vec3(0.80,0.80,0.79);c=mix(c,bg,smoothstep(0.0,0.06,o));gl_FragColor=vec4(c*(0.82+0.3*d),1.0);}';
+    var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    var ready = 0, nIdx = 0, rx = 0, ry = 0, tx = 0, ty = 0, raf = null, idle = true, t0 = performance.now();
+    var load = function (src, cb) { var i = new Image(); i.onload = function () { cb(i); }; i.src = src; };
+    var build = function (dimg) {
+      var c = document.createElement('canvas'); c.width = dimg.width; c.height = dimg.height; var x = c.getContext('2d'); x.drawImage(dimg, 0, 0);
+      var D = x.getImageData(0, 0, c.width, c.height).data, P = [], T = [], I = [];
+      for (var j = 0; j <= N; j++) for (var i = 0; i <= N; i++) {
+        var u = -0.45 + 1.9 * i / N, w = -0.45 + 1.9 * j / N, cu = Math.max(0, Math.min(1, u)), cw = Math.max(0, Math.min(1, w));
+        var px = Math.round(cu * (c.width - 1)), py = Math.round(cw * (c.height - 1));
+        var z = D[(py * c.width + px) * 4] / 255;
+        P.push((u * 2 - 1) * 1.32, (1 - w * 2) * 1.32, z * Z); T.push(u, w);
+      }
+      for (j = 0; j < N; j++) for (i = 0; i < N; i++) { var a = j * (N + 1) + i, b = a + 1, cc = a + N + 1, dd = cc + 1; I.push(a, cc, b, b, cc, dd); }
+      var bp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
+      var lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+      var bt = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bt); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(T), gl.STATIC_DRAW);
+      var lt = gl.getAttribLocation(pr, 't'); gl.enableVertexAttribArray(lt); gl.vertexAttribPointer(lt, 2, gl.FLOAT, false, 0, 0);
+      var bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi);
+      var big = gl.getExtension('OES_element_index_uint');
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(I) : new Uint16Array(I), gl.STATIC_DRAW); nIdx = I.length; ready |= 1; ready |= big ? 4 : 0; start();
     };
-    var go = function () { if (!raf) raf = requestAnimationFrame(paint); };
-    var aim = function (x, y) { var r = ph.getBoundingClientRect(); tx = Math.max(-1, Math.min(1, (x - r.left) / r.width * 2 - 1)); ty = Math.max(-1, Math.min(1, (y - r.top) / r.height * 2 - 1)); go(); };
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    document.addEventListener('pointermove', function (e) { if (S.view !== 'about') return; if (e.pointerType === 'mouse' || e.buttons) aim(e.clientX, e.clientY); });
-    ph.addEventListener('pointerdown', function (e) { aim(e.clientX, e.clientY); });
-    document.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') { tx = 0; ty = 0; go(); } });
+    var tex = function (im) {
+      var tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      ready |= 2; start();
+    };
+    var mul = function (A, B) { var o = new Array(16); for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) { var v = 0; for (var k = 0; k < 4; k++) v += A[k * 4 + r] * B[c * 4 + k]; o[c * 4 + r] = v; } return o; };
+    var mat = function (yaw, pitch, asp) {
+      var f = 1 / Math.tan(0.3), n = 0.1, fa = 20, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var Pm = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0];
+      var T1 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -4.05, 1];
+      var RX = [1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1];
+      var RY = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1];
+      var T0 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -0.3, 1];
+      return mul(Pm, mul(T1, mul(RX, mul(RY, T0))));
+    };
+    var draw = function () {
+      var w = clip.clientWidth, h = clip.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0.13, 0.12, 0.11, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      gl.useProgram(pr); gl.uniformMatrix4fv(gl.getUniformLocation(pr, 'm'), false, mat(rx * YAW, ry * PITCH, w / h));
+      gl.drawElements(gl.TRIANGLES, nIdx, (ready & 4) ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+    };
+    var loop = function () {
+      if (idle) { var t = (performance.now() - t0) / 1000; tx = Math.sin(t * 0.6) * 0.35; ty = Math.sin(t * 0.45) * 0.18; }
+      rx += (tx - rx) * 0.1; ry += (ty - ry) * 0.1; draw();
+      raf = (S.view === 'about') ? requestAnimationFrame(loop) : null;
+    };
+    var kick = function () { if (!raf && (ready & 3) === 3 && S.view === 'about') raf = requestAnimationFrame(loop); };
+    var start = function () { if ((ready & 3) !== 3) return; cv.className = 'ab-gl'; clip.appendChild(cv); img.style.visibility = 'hidden'; kick(); };
+    setInterval(kick, 500);
+    var aim = function (x, y) { var r = box.getBoundingClientRect(); idle = false; tx = Math.max(-1, Math.min(1, ((x - r.left) / r.width * 2 - 1) * 1.3)); ty = Math.max(-1, Math.min(1, ((y - r.top) / r.height * 2 - 1) * 1.3)); };
+    document.addEventListener('pointermove', function (e) { if (S.view === 'about' && (e.pointerType === 'mouse' || e.buttons)) aim(e.clientX, e.clientY); });
+    box.addEventListener('pointerdown', function (e) { aim(e.clientX, e.clientY); });
+    load('assets/foto.jpg', tex); load('assets/about/depth.png', build);
   })();
 
   $('m-proj').addEventListener('click', function () { openMenu(false); S.filter = 'sel'; store.sset('odiogo-filter', 'sel'); renderProjects(); setView('projects'); });
