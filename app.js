@@ -436,6 +436,7 @@
   };
   var local = function (e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   cv.addEventListener('pointerdown', function (e) {
+    if (S.mobile) return;
     growCanvas();
     if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
     var p = local(e); stroke = p; charcoal(p.x, p.y, p.x + 0.5, p.y + 0.5, 0.5, 0);
