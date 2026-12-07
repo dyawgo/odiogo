@@ -24,7 +24,7 @@
     job5: ['Edição vídeo', 'Video editing'], job6: ['Imagem, edição vídeo e régie', 'Camera, video editing and studio control'],
     about: ['Sobre', 'About'],
     share: ['partilhar', 'share'], copied: ['Link copiado', 'Link copied'],
-    ab_h: ['Visuais para marcas e instituições, sem passos a mais.', 'Visuals for brands and institutions, with no wasted steps.'],
+    ab_h: ['Visuais para marcas e instituições, do briefing à entrega.', 'Visuals for brands and institutions, from brief to delivery.'],
     ab_p1: ['Trabalho dos dois lados da câmara: filmo e fotografo, depois monto e animo. Um projeto pode ficar comigo da captação à entrega final.', 'I work on both sides of the camera: I shoot video and stills, then edit and animate. A project can stay with me from capture to final delivery.'],
     ab_p2: ['Gosto de viajar e de cozinhar para a minha família.', 'I like to travel and to cook for my family.'],
     ab_p2b: ['Trabalho dos dois lados da câmara: filmo e fotografo, depois monto e animo. Um projeto pode ficar comigo da captação à entrega final.', 'I work on both sides of the camera: I shoot video and stills, then edit and animate. A project can stay with me from capture to final delivery.'],
